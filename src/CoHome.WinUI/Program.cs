@@ -1,16 +1,41 @@
+using CoHome.DataAccess;
+using Microsoft.EntityFrameworkCore;
+
 namespace CoHome.WinUI;
 
 static class Program
 {
     /// <summary>
-    ///  The main entry point for the application.
+    /// Uygulamanın giriş noktası.
     /// </summary>
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
-    }    
+
+        try
+        {
+            // Veritabanı yoksa oluşturulur, eksik migration varsa uygulanır.
+            using var db = CreateDbContext();
+            db.Database.Migrate();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Veritabanına bağlanılamadı. SQL Server LocalDB'nin kurulu olduğundan emin olun.\n\n" + ex.Message,
+                "CoHome", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        Application.Run(new DatabaseCheckForm());
+    }
+
+    public static AppDbContext CreateDbContext()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlServer(AppConfig.ConnectionString)
+            .Options;
+
+        return new AppDbContext(options);
+    }
 }
