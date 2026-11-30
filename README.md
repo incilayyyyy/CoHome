@@ -8,8 +8,10 @@ Evdeki herkes kendi hesabıyla giriş yapar. İki rol vardır: **ev yöneticisi*
 
 | Özellik | Durum |
 |---|---|
-| Ev, oda ve sakin yönetimi | Veritabanı hazır |
-| Ortak giderler ve bölüştürme (eşit, yüzdelik, kalem bazlı) | Veritabanı hazır |
+| Kayıt ve giriş (BCrypt ile şifre özeti, davet koduyla eve katılma) | Servis hazır |
+| Ev, oda ve sakin yönetimi | Servis hazır |
+| Ortak giderler ve bölüştürme (eşit, yüzdelik, kalem bazlı) | Servis hazır |
+| Sakinler arası transfer ve onay | Servis hazır |
 | Görev çizelgesi, alışveriş listesi ve stok | Veritabanı hazır |
 | Duyuru, arıza ve şikayet | Veritabanı hazır |
 | Ev Uyum Skoru | Planlandı |
@@ -54,6 +56,24 @@ Veritabanı 17 tablodan oluşur: `Houses`, `Rooms`, `Users`, `Availabilities`, `
 - Para alanları `decimal(18,2)`, enum'lar okunabilir olsun diye metin olarak saklanır.
 - Varsayılan silme davranışı `Restrict`: sakin silinmez, `IsActive = false` yapılır.
 
+## İş katmanı (CoHome.Business)
+
+Arayüz veritabanına doğrudan erişmez; her işlem bir servis üzerinden yapılır. Servisler girilen veriyi doğrular, yetkiyi kontrol eder ve hata durumunda anlaşılır Türkçe mesajlı özel hatalar fırlatır.
+
+| Sınıf | Görevi |
+|---|---|
+| `AuthService` | Kayıt (yeni ev kurma ya da davet koduyla katılma), giriş, şifre değiştirme |
+| `HouseService` | Ev bilgileri, davet kodu yenileme, oda ekleme/silme, sakini odaya yerleştirme, rol değiştirme, pasife alma |
+| `ExpenseService` | Gider ekleme, listeleme, silme ve gider kategorileri |
+| `PaymentService` | Transfer kaydı, alıcının onayı, onaylanmamış transferi iptal |
+
+Kullanılan yapılar:
+
+- **Repository ve Unit of Work:** `IRepository<T>` tüm tablolar için tek bir generic sınıfla uygulanır. `UnitOfWork` bir işlemdeki değişiklikleri tek seferde kaydeder.
+- **Strategy deseni:** `ISplitStrategy` arayüzünü uygulayan `EqualSplit`, `PercentageSplit` ve `ItemizedSplit` sınıfları. Gider servisi hangi yöntem seçilirse seçilsin aynı `Calculate()` metodunu çağırır. Kuruş yuvarlaması, payların toplamı her zaman gider tutarına eşit olacak şekilde yapılır.
+- **Özel hata sınıfları:** `CoHomeException` tabanından türeyen `ValidationException`, `AuthorizationException` ve `NotFoundException`.
+- **Yetki kuralları:** Oda ve sakin işlemlerini yalnızca ev yöneticisi yapar. Sakin yalnızca kendi ödediği gideri girip silebilir. Evde her zaman en az bir yönetici kalır. Hiçbir kullanıcı başka evin verisine erişemez.
+
 ## Kurulum ve çalıştırma
 
 ### Gereksinimler
@@ -68,7 +88,7 @@ Veritabanı 17 tablodan oluşur: `Houses`, `Rooms`, `Users`, `Availabilities`, `
    ```
    git clone https://github.com/incilayyyyy/CoHome.git
    ```
-2. `CoHome.slnx` dosyasını Visual Studio ile açın.
+2. `CoHome.slnx` dosyasını Visual Studio ile açın. Visual Studio'dan klonladıysanız proje klasör görünümünde açılabilir; o zaman Solution Explorer'da `CoHome.slnx` dosyasına çift tıklayın.
 3. Solution Explorer'da `CoHome.WinUI` projesine sağ tıklayıp **Set as Startup Project** deyin.
 4. **F5** ile çalıştırın.
 
@@ -101,6 +121,8 @@ Update-Database
 API anahtarları ve kişisel ayarlar repoya **eklenmez**. `CoHome.WinUI` klasöründe `appsettings.Local.json` adında bir dosya oluşturup `appsettings.json` içindeki değerleri orada ezebilirsiniz. Bu dosya `.gitignore` içindedir.
 
 ## Testler
+
+Bölüştürme stratejileri, şifre özeti ve tüm servisler xUnit ile test edilir. Servis testleri her test için bellekte çalışan ayrı bir SQLite veritabanı kurar ve demo evin verisiyle çalışır. Bu yüzden LocalDB gerekmez.
 
 Visual Studio'da **Test > Test Explorer** üzerinden ya da komut satırından:
 
