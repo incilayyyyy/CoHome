@@ -59,6 +59,28 @@ namespace CoHome.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("CK_Availabilities_Dates", "[EndDate] >= [StartDate]");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Note = "Final haftası",
+                            StartDate = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Type = "ExamWeek",
+                            UserId = 3
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Note = "Ailemin yanına gidiyorum",
+                            StartDate = new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Type = "Away",
+                            UserId = 4
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.Expense", b =>
@@ -117,6 +139,56 @@ namespace CoHome.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("CK_Expenses_TotalAmount", "[TotalAmount] > 0");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Date = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            PaidByUserId = 1,
+                            SplitMethod = "Equal",
+                            Title = "Elektrik faturası (Kasım)",
+                            TotalAmount = 800m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Date = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            PaidByUserId = 2,
+                            SplitMethod = "Equal",
+                            Title = "Haftalık market",
+                            TotalAmount = 480m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Date = new DateTime(2026, 11, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            PaidByUserId = 3,
+                            SplitMethod = "Equal",
+                            Title = "İnternet faturası (Kasım)",
+                            TotalAmount = 400m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Date = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            PaidByUserId = 1,
+                            SplitMethod = "Itemized",
+                            Title = "Temizlik malzemeleri",
+                            TotalAmount = 260m
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.ExpenseCategory", b =>
@@ -147,6 +219,48 @@ namespace CoHome.DataAccess.Migrations
                         .IsUnique();
 
                     b.ToTable("ExpenseCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultShared = true,
+                            HouseId = 1,
+                            Name = "Market"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultShared = true,
+                            HouseId = 1,
+                            Name = "Faturalar"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultShared = true,
+                            HouseId = 1,
+                            Name = "Kira"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultShared = true,
+                            HouseId = 1,
+                            Name = "Temizlik"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultShared = false,
+                            HouseId = 1,
+                            Name = "Kişisel"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.ExpenseItem", b =>
@@ -193,6 +307,42 @@ namespace CoHome.DataAccess.Migrations
                     b.HasIndex("OwnerUserId");
 
                     b.ToTable("ExpenseItems");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Amount = 130m,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 4,
+                            IsShared = true,
+                            Name = "Bulaşık deterjanı",
+                            Quantity = 2m,
+                            UnitPrice = 65m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Amount = 70m,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 4,
+                            IsShared = true,
+                            Name = "Çamaşır suyu",
+                            Quantity = 2m,
+                            UnitPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Amount = 60m,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 4,
+                            IsShared = false,
+                            Name = "Çikolata",
+                            OwnerUserId = 1,
+                            Quantity = 3m,
+                            UnitPrice = 20m
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.ExpenseShare", b =>
@@ -226,6 +376,136 @@ namespace CoHome.DataAccess.Migrations
                     b.ToTable("ExpenseShares", t =>
                         {
                             t.HasCheckConstraint("CK_ExpenseShares_ShareAmount", "[ShareAmount] >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 1,
+                            ShareAmount = 200m,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 1,
+                            ShareAmount = 200m,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 1,
+                            ShareAmount = 200m,
+                            UserId = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 1,
+                            ShareAmount = 200m,
+                            UserId = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 2,
+                            ShareAmount = 120m,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 2,
+                            ShareAmount = 120m,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 2,
+                            ShareAmount = 120m,
+                            UserId = 3
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 2,
+                            ShareAmount = 120m,
+                            UserId = 4
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 3,
+                            ShareAmount = 100m,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 3,
+                            ShareAmount = 100m,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 3,
+                            ShareAmount = 100m,
+                            UserId = 3
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 3,
+                            ShareAmount = 100m,
+                            UserId = 4
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 4,
+                            ShareAmount = 110m,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 4,
+                            ShareAmount = 50m,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 4,
+                            ShareAmount = 50m,
+                            UserId = 3
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            ExpenseId = 4,
+                            ShareAmount = 50m,
+                            UserId = 4
                         });
                 });
 
@@ -313,6 +593,17 @@ namespace CoHome.DataAccess.Migrations
                         .IsUnique();
 
                     b.ToTable("Houses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "Caferağa Mah. Moda Cad. No:12 Kadıköy/İstanbul",
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Currency = "TRY",
+                            InviteCode = "MODA26",
+                            Name = "Moda Öğrenci Evi"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.InventoryItem", b =>
@@ -352,6 +643,48 @@ namespace CoHome.DataAccess.Migrations
                     b.HasIndex("HouseId");
 
                     b.ToTable("InventoryItems");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            MinQuantity = 8m,
+                            Name = "Tuvalet kağıdı",
+                            Quantity = 6m,
+                            Unit = "rulo"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            MinQuantity = 1m,
+                            Name = "Bulaşık deterjanı",
+                            Quantity = 2m,
+                            Unit = "şişe"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            MinQuantity = 1m,
+                            Name = "Çöp poşeti",
+                            Quantity = 1m,
+                            Unit = "paket"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            MinQuantity = 1m,
+                            Name = "Çamaşır deterjanı",
+                            Quantity = 3m,
+                            Unit = "kg"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.MediationResult", b =>
@@ -442,6 +775,20 @@ namespace CoHome.DataAccess.Migrations
                             t.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0");
 
                             t.HasCheckConstraint("CK_Payments_DifferentUsers", "[FromUserId] <> [ToUserId]");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Amount = 200m,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Date = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FromUserId = 4,
+                            HouseId = 1,
+                            IsConfirmed = true,
+                            Note = "Elektrik payım",
+                            ToUserId = 1
                         });
                 });
 
@@ -578,6 +925,32 @@ namespace CoHome.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("CK_Rooms_Capacity", "[Capacity] BETWEEN 1 AND 4");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            Name = "Büyük oda"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            Name = "Balkonlu oda"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            Name = "Küçük oda"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.ShoppingItem", b =>
@@ -636,6 +1009,29 @@ namespace CoHome.DataAccess.Migrations
                     b.HasIndex("RequestedByUserId");
 
                     b.ToTable("ShoppingItems");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            InventoryItemId = 1,
+                            Name = "Tuvalet kağıdı",
+                            Quantity = 12m,
+                            RequestedByUserId = 2,
+                            Status = "Requested"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            Name = "Süt",
+                            Quantity = 2m,
+                            RequestedByUserId = 4,
+                            Status = "Requested"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.TaskAssignment", b =>
@@ -678,6 +1074,92 @@ namespace CoHome.DataAccess.Migrations
                     b.HasIndex("AssignedUserId", "DueDate");
 
                     b.ToTable("TaskAssignments");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AssignedUserId = 2,
+                            CompletedAt = new DateTime(2026, 11, 22, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Done",
+                            TaskTemplateId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AssignedUserId = 3,
+                            CompletedAt = new DateTime(2026, 11, 24, 21, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Late",
+                            TaskTemplateId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AssignedUserId = 4,
+                            CompletedAt = new DateTime(2026, 11, 23, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Done",
+                            TaskTemplateId = 4
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AssignedUserId = 1,
+                            CompletedAt = new DateTime(2026, 11, 24, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 11, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Done",
+                            TaskTemplateId = 3
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AssignedUserId = 3,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Planned",
+                            TaskTemplateId = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AssignedUserId = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Planned",
+                            TaskTemplateId = 2
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AssignedUserId = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Planned",
+                            TaskTemplateId = 4
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AssignedUserId = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Source = "Manual",
+                            Status = "Planned",
+                            TaskTemplateId = 3
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.TaskTemplate", b =>
@@ -723,6 +1205,48 @@ namespace CoHome.DataAccess.Migrations
                             t.HasCheckConstraint("CK_TaskTemplates_EstimatedMinutes", "[EstimatedMinutes] > 0");
 
                             t.HasCheckConstraint("CK_TaskTemplates_RecurrenceDays", "[RecurrenceDays] > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Difficulty = 4,
+                            EstimatedMinutes = 45,
+                            HouseId = 1,
+                            Name = "Banyo temizliği",
+                            RecurrenceDays = 7
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Difficulty = 3,
+                            EstimatedMinutes = 30,
+                            HouseId = 1,
+                            Name = "Mutfak temizliği",
+                            RecurrenceDays = 7
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Difficulty = 1,
+                            EstimatedMinutes = 10,
+                            HouseId = 1,
+                            Name = "Çöpleri çıkarma",
+                            RecurrenceDays = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Difficulty = 2,
+                            EstimatedMinutes = 20,
+                            HouseId = 1,
+                            Name = "Salonu süpürme",
+                            RecurrenceDays = 7
                         });
                 });
 
@@ -783,6 +1307,60 @@ namespace CoHome.DataAccess.Migrations
                     b.HasIndex("RoomId");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "ayse@cohome.demo",
+                            FullName = "Ayşe Yılmaz",
+                            HouseId = 1,
+                            IsActive = true,
+                            JoinedAt = new DateTime(2026, 9, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            PasswordHash = "$2a$11$FjYAtQsNcK4Wct9euus73.hmq3UVaO6vogXNg9WgHPSIfo0YVR1YK",
+                            Role = "HouseAdmin",
+                            RoomId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "burak@cohome.demo",
+                            FullName = "Burak Demir",
+                            HouseId = 1,
+                            IsActive = true,
+                            JoinedAt = new DateTime(2026, 9, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            PasswordHash = "$2a$11$FjYAtQsNcK4Wct9euus73.hmq3UVaO6vogXNg9WgHPSIfo0YVR1YK",
+                            Role = "Resident",
+                            RoomId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "can@cohome.demo",
+                            FullName = "Can Kaya",
+                            HouseId = 1,
+                            IsActive = true,
+                            JoinedAt = new DateTime(2026, 9, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            PasswordHash = "$2a$11$FjYAtQsNcK4Wct9euus73.hmq3UVaO6vogXNg9WgHPSIfo0YVR1YK",
+                            Role = "Resident",
+                            RoomId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "deniz@cohome.demo",
+                            FullName = "Deniz Arslan",
+                            HouseId = 1,
+                            IsActive = true,
+                            JoinedAt = new DateTime(2026, 9, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            PasswordHash = "$2a$11$FjYAtQsNcK4Wct9euus73.hmq3UVaO6vogXNg9WgHPSIfo0YVR1YK",
+                            Role = "Resident",
+                            RoomId = 3
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.Announcement", b =>
@@ -790,6 +1368,18 @@ namespace CoHome.DataAccess.Migrations
                     b.HasBaseType("CoHome.Entities.Post");
 
                     b.HasDiscriminator().HasValue("Announcement");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AuthorUserId = 1,
+                            Body = "Pazar 20:00'de salonda kısa bir toplantı yapalım: aralık görev planı ve fatura bölüşümü.",
+                            CreatedAt = new DateTime(2026, 11, 25, 19, 0, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            Status = "Open",
+                            Title = "Pazar ev toplantısı"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.Complaint", b =>
@@ -802,6 +1392,18 @@ namespace CoHome.DataAccess.Migrations
                     b.HasIndex("TargetUserId");
 
                     b.HasDiscriminator().HasValue("Complaint");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 3,
+                            AuthorUserId = 4,
+                            Body = "Son iki haftadır mutfakta bulaşıklar birkaç gün bekliyor. Mutfak temizliğini hep aynı kişiler yapıyor gibi hissediyorum.",
+                            CreatedAt = new DateTime(2026, 11, 27, 22, 15, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            Status = "Open",
+                            Title = "Bulaşıklar birikiyor"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.MaintenanceRequest", b =>
@@ -814,6 +1416,19 @@ namespace CoHome.DataAccess.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasDiscriminator().HasValue("Maintenance");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 2,
+                            AuthorUserId = 3,
+                            Body = "Lavabo musluğu gece boyunca damlatıyor, conta değişmesi gerekebilir.",
+                            CreatedAt = new DateTime(2026, 11, 26, 8, 30, 0, 0, DateTimeKind.Unspecified),
+                            HouseId = 1,
+                            Status = "InProgress",
+                            Title = "Banyo musluğu damlatıyor",
+                            Priority = "High"
+                        });
                 });
 
             modelBuilder.Entity("CoHome.Entities.Availability", b =>

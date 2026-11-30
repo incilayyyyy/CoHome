@@ -1,3 +1,4 @@
+using CoHome.DataAccess.Seed;
 using CoHome.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -57,5 +58,8 @@ public class AppDbContext : DbContext
                 foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
             }
         }
+
+        // Demo için örnek ev verisi.
+        DemoDataSeeder.Seed(modelBuilder);
     }
 }
