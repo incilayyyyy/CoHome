@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CoHome.AI/CoHome.AI.csproj" />
+    <Project Path="src/CoHome.Business/CoHome.Business.csproj" />
+    <Project Path="src/CoHome.DataAccess/CoHome.DataAccess.csproj" />
+    <Project Path="src/CoHome.Entities/CoHome.Entities.csproj" />
+    <Project Path="src/CoHome.WinUI/CoHome.WinUI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CoHome.Tests/CoHome.Tests.csproj" />
+  </Folder>
+</Solution>
