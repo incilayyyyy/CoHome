@@ -1,3 +1,5 @@
+using CoHome.WinUI.Controls;
+
 namespace CoHome.WinUI.Common;
 
 /// <summary>
@@ -11,7 +13,7 @@ public static class Ui
         Text = text,
         Font = Theme.Title,
         AutoSize = true,
-        ForeColor = Theme.PrimaryDark,
+        ForeColor = Theme.Text,
         Margin = new Padding(0, 0, 0, 8)
     };
 
@@ -28,26 +30,21 @@ public static class Ui
     {
         Text = text,
         AutoSize = true,
-        ForeColor = muted ? Theme.TextMuted : Color.Black,
+        ForeColor = muted ? Theme.TextMuted : Theme.Text,
         Margin = new Padding(3, 6, 3, 3)
     };
 
     public static Button Button(string text, EventHandler onClick, bool primary = false)
     {
-        var button = new Button
+        var button = new ModernButton
         {
             Text = text,
+            Primary = primary,
             AutoSize = true,
-            MinimumSize = new Size(90, 32),
-            Padding = new Padding(8, 2, 8, 2),
-            Margin = new Padding(0, 0, 8, 6),
-            FlatStyle = FlatStyle.Flat,
-            BackColor = primary ? Theme.Primary : Color.White,
-            ForeColor = primary ? Color.White : Theme.PrimaryDark,
-            Cursor = Cursors.Hand,
-            UseVisualStyleBackColor = false
+            MinimumSize = new Size(96, 36),
+            Padding = new Padding(12, 2, 12, 2),
+            Margin = new Padding(0, 0, 8, 6)
         };
-        button.FlatAppearance.BorderColor = primary ? Theme.Primary : Theme.Border;
         button.Click += onClick;
         return button;
     }
@@ -75,19 +72,38 @@ public static class Ui
             MultiSelect = false,
             RowHeadersVisible = false,
             BackgroundColor = Theme.Card,
-            BorderStyle = BorderStyle.FixedSingle,
+            BorderStyle = BorderStyle.None,
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
+            ColumnHeadersHeight = 38,
+            ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
             EnableHeadersVisualStyles = false,
-            GridColor = Theme.Border,
+            GridColor = Color.FromArgb(241, 243, 246),
             CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal
         };
-        grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(238, 243, 248);
-        grid.ColumnHeadersDefaultCellStyle.Font = Theme.Bold;
-        grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(2, 4, 2, 4);
-        grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(214, 228, 242);
-        grid.DefaultCellStyle.SelectionForeColor = Color.Black;
-        grid.RowTemplate.Height = 28;
+        grid.ColumnHeadersDefaultCellStyle.BackColor = Theme.Card;
+        grid.ColumnHeadersDefaultCellStyle.ForeColor = Theme.TextMuted;
+        grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Theme.Card;
+        grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Theme.TextMuted;
+        grid.ColumnHeadersDefaultCellStyle.Font = Theme.SmallBold;
+        grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        grid.DefaultCellStyle.ForeColor = Theme.Text;
+        grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        grid.DefaultCellStyle.SelectionBackColor = Theme.GridSelection;
+        grid.DefaultCellStyle.SelectionForeColor = Theme.Text;
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Theme.GridAlternate;
+        grid.RowTemplate.Height = 36;
+
+        // Başlığın altına ince bir çizgi
+        grid.CellPainting += (_, e) =>
+        {
+            if (e.RowIndex != -1 || e.Graphics is null)
+                return;
+            e.Paint(e.CellBounds, DataGridViewPaintParts.All);
+            using var pen = new Pen(Theme.Border);
+            e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
+            e.Handled = true;
+        };
         return grid;
     }
 
@@ -131,22 +147,53 @@ public static class Ui
     /// <summary>Seçili satırın verisi (yoksa null).</summary>
     public static T? Selected<T>(DataGridView grid) where T : class => grid.CurrentRow?.DataBoundItem as T;
 
-    /// <summary>Başlık + içerik: kart görünümlü bir kutu.</summary>
-    public static Panel Card(string title, Control content)
+    /// <summary>Başlık + içerik: yuvarlak köşeli kart görünümlü bir kutu.</summary>
+    public static CardPanel Card(string title, Control content, string? subtitle = null)
     {
-        var card = new Panel
+        var card = new CardPanel
         {
             Dock = DockStyle.Fill,
-            BackColor = Theme.Card,
-            Padding = new Padding(12, 8, 12, 12),
-            Margin = new Padding(0, 0, 12, 12)
+            Padding = new Padding(16, 12, 16, 14),
+            Margin = new Padding(0, 0, 14, 14)
         };
-        var header = new Label { Text = title, Font = Theme.Section, ForeColor = Theme.PrimaryDark, Dock = DockStyle.Top, Height = 30 };
+        var header = new Panel { Dock = DockStyle.Top, Height = subtitle is null ? 34 : 48, BackColor = Theme.Card };
+        header.Controls.Add(new Label
+        {
+            Text = title, Font = Theme.Section, ForeColor = Theme.Text, AutoSize = false,
+            Location = new Point(0, 2), Size = new Size(2000, 24), BackColor = Theme.Card
+        });
+        if (subtitle is not null)
+            header.Controls.Add(new Label
+            {
+                Text = subtitle, Font = Theme.Small, ForeColor = Theme.TextMuted, AutoSize = false,
+                Location = new Point(0, 26), Size = new Size(2000, 18), BackColor = Theme.Card
+            });
         content.Dock = DockStyle.Fill;
         card.Controls.Add(content);
         card.Controls.Add(header);
-        card.Paint += (_, e) => ControlPaint.DrawBorder(e.Graphics, card.ClientRectangle, Theme.Border, ButtonBorderStyle.Solid);
         return card;
+    }
+
+    /// <summary>Yazının arkasında açık renkli, yuvarlak bir etiket (ör. "Gecikti", "Demo modu").</summary>
+    public static Label Pill(string text, Color color)
+    {
+        var pill = new Label
+        {
+            Text = text, AutoSize = true, Font = Theme.SmallBold, ForeColor = color,
+            Padding = new Padding(10, 4, 10, 4), BackColor = Color.Transparent
+        };
+        pill.Paint += (_, e) =>
+        {
+            // Yazıyı yeniden çizmeden önce zemini boya
+            Drawing.Smooth(e.Graphics);
+            e.Graphics.Clear(pill.Parent?.BackColor ?? Theme.Card);
+            using var path = Drawing.RoundedRect(new RectangleF(0, 0, pill.Width - 1, pill.Height - 1), pill.Height / 2f);
+            using var brush = new SolidBrush(Theme.Soft(color, 36));
+            e.Graphics.FillPath(brush, path);
+            TextRenderer.DrawText(e.Graphics, pill.Text, pill.Font, pill.ClientRectangle, pill.ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        };
+        return pill;
     }
 
     public static void Info(IWin32Window? owner, string message) =>
