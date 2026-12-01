@@ -8,24 +8,24 @@ Evdeki herkes kendi hesabıyla giriş yapar. İki rol vardır: **ev yöneticisi*
 
 | Özellik | Durum |
 |---|---|
-| Kayıt ve giriş (BCrypt ile şifre özeti, davet koduyla eve katılma) | Servis hazır |
-| Ev, oda ve sakin yönetimi | Servis hazır |
-| Ortak giderler ve bölüştürme (eşit, yüzdelik, kalem bazlı) | Servis hazır |
-| Sakinler arası transfer ve onay | Servis hazır |
-| Görev çizelgesi, müsaitlik, alışveriş listesi ve stok | Servis hazır |
-| Duyuru, arıza ve şikayet | Servis hazır |
-| Ev Uyum Skoru | Servis hazır |
-| Borç sadeleştirme algoritması | Servis hazır |
-| Fiş fotoğrafından gider oluşturma (yapay zeka) | Servis hazır |
-| Yapay zeka arabulucu | Servis hazır |
-| Akıllı görev dağıtımı (müsaitliğe göre) | Servis hazır |
-| Ana sayfa özeti (bakiye, yaklaşan görevler, stok, duyurular) | Servis hazır |
-| Aylık PDF ev raporu (yapay zeka yorumuyla) | Servis hazır |
+| Kayıt ve giriş (BCrypt ile şifre özeti, davet koduyla eve katılma) | Hazır |
+| Ev, oda ve sakin yönetimi | Hazır |
+| Ortak giderler ve bölüştürme (eşit, yüzdelik, kalem bazlı) | Hazır |
+| Sakinler arası transfer ve onay | Hazır |
+| Görev çizelgesi, müsaitlik, alışveriş listesi ve stok | Hazır |
+| Duyuru, arıza ve şikayet | Hazır |
+| Ev Uyum Skoru | Hazır |
+| Borç sadeleştirme algoritması | Hazır |
+| Fiş fotoğrafından gider oluşturma (yapay zeka) | Hazır |
+| Yapay zeka arabulucu | Hazır |
+| Akıllı görev dağıtımı (müsaitliğe göre) | Hazır |
+| Ana sayfa özeti (bakiye, yaklaşan görevler, stok, duyurular) | Hazır |
+| Aylık PDF ev raporu (yapay zeka yorumuyla) | Hazır |
 
 ## Kullanılan teknolojiler
 
 - Visual Studio 2026, C#, .NET 10, Windows Forms
-- DevExpress WinForms (arayüz, sonraki aşamada eklenecek)
+- DevExpress WinForms (arayüzün görünümü; şu an standart Windows Forms bileşenleriyle çalışıyor)
 - SQL Server LocalDB + Entity Framework Core 10 (Code First, migration)
 - Google Gemini / OpenAI API (HttpClient ile)
 - QuestPDF (aylık raporun PDF çıktısı, Community lisansı)
@@ -113,9 +113,26 @@ Yapay zekanın kullanıldığı her yerde son kararı kullanıcı verir. Para ve
 
 1. `src/CoHome.WinUI` klasöründeki `appsettings.example.json` dosyasını aynı klasörde `appsettings.Local.json` adıyla kopyalayın.
 2. `ApiKey` alanına Gemini API anahtarınızı yazın. `Model` alanını boş bırakın: uygulama, anahtarınızın erişebildiği modelleri Google'dan sorup uygun bir "flash" modelini kendisi seçer. Google eski bir modeli kaldırırsa da otomatik olarak başka bir modele geçer. OpenAI kullanmak için `Provider` alanını `OpenAI` yapın.
-3. Uygulamayı çalıştırıp **Yapay zeka bağlantısını test et** düğmesine basın.
+3. Uygulamayı çalıştırıp **Ev ayarları > Hesabım** sekmesindeki **Yapay zeka bağlantısını test et** düğmesine basın.
 
 `appsettings.Local.json` `.gitignore` içindedir, repoya eklenmez. Anahtar girilmezse uygulama demo modunda çalışır. Anahtar `COHOME_AI_KEY` ortam değişkeniyle de verilebilir.
+
+## Arayüz (CoHome.WinUI)
+
+Uygulama giriş ekranıyla açılır. Kayıt olurken yeni bir ev kurulabilir ya da ev yöneticisinden alınan davet koduyla var olan bir eve katılınabilir. Giriş yapınca solda menü, ortada seçili modül bulunan ana pencere açılır.
+
+| Modül | Neler yapılır |
+|---|---|
+| Ana sayfa | Bakiyem, bu ayki harcama, uyum skorum, yaklaşan ve geciken görevlerim, benimle ilgili ödemeler, son gönderiler, azalan stok |
+| Giderler | Aylık gider listesi, yeni gider (eşit / yüzdelik / kalem bazlı), fişten gider (yapay zeka), ayrıntı ve silme |
+| Bakiyeler | Net bakiyeler, borç sadeleştirme önerisi, ödeme kaydı, alıcının onayı |
+| Görevler | Haftalık çizelge, tamamlama, müsaitlik (sınav haftası, seyahat), yönetici için görev atama, taşıma ve akıllı dağıtım sihirbazı |
+| Stok ve alışveriş | Stok miktarları, azalan ürünler, alışveriş listesi, "aldım" |
+| Duyurular | Duyuru, arıza ve şikayetler; şikayet için yapay zeka arabulucu ve önerisini tek tıkla uygulama |
+| Rapor ve skor | Aylık rapor önizlemesi, PDF olarak kaydetme, uyum skorları ve geçmişi |
+| Ev ayarları | Ev bilgileri, davet kodu, sakinler, odalar, gider kategorileri, görev tanımları, şifre değiştirme, yapay zeka testi |
+
+**Modüler yapı.** Her modül `ModuleBase` sınıfından türeyen bağımsız bir `UserControl`'dür. Ana pencere modülleri yalnızca `ModuleCatalog` listesinden tanır; yeni bir modül eklemek için sınıfı yazıp listeye bir satır eklemek yeterlidir. Ekleme/düzenleme pencereleri `DialogBase` sınıfından türer. Hataların gösterimi (`ErrorHandler`), renkler (`Theme`) ve tablo ayarları (`Ui`) tek yerde toplandığı için DevExpress'e geçişte değişiklikler büyük ölçüde bu yardımcı sınıflarda kalır.
 
 ## Kurulum ve çalıştırma
 
