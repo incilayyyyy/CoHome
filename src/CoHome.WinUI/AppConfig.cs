@@ -1,3 +1,4 @@
+using CoHome.AI.Core;
 using CoHome.DataAccess;
 using Microsoft.Extensions.Configuration;
 
@@ -17,4 +18,15 @@ public static class AppConfig
 
     public static string ConnectionString =>
         Configuration.GetConnectionString("CoHomeDb") ?? DatabaseDefaults.LocalDbConnectionString;
+
+    /// <summary>
+    /// "Ai" bölümündeki yapay zeka ayarları. Anahtar boşsa uygulama demo modunda çalışır.
+    /// </summary>
+    public static AiOptions Ai => new()
+    {
+        Provider = Configuration["Ai:Provider"] ?? "Gemini",
+        ApiKey = Configuration["Ai:ApiKey"],
+        Model = Configuration["Ai:Model"],
+        TimeoutSeconds = int.TryParse(Configuration["Ai:TimeoutSeconds"], out var timeout) ? timeout : 30
+    };
 }

@@ -23,6 +23,8 @@ partial class DatabaseCheckForm
         lstResidents = new ListBox();
         lblTables = new Label();
         lstTables = new ListBox();
+        btnTestAi = new Button();
+        lblAiResult = new Label();
         SuspendLayout();
         //
         // lblTitle
@@ -70,17 +72,36 @@ partial class DatabaseCheckForm
         lstTables.Size = new Size(440, 160);
         lstTables.TabIndex = 1;
         //
+        // btnTestAi
+        //
+        btnTestAi.Location = new Point(22, 420);
+        btnTestAi.Name = "btnTestAi";
+        btnTestAi.Size = new Size(200, 30);
+        btnTestAi.TabIndex = 2;
+        btnTestAi.Text = "Yapay zeka bağlantısını test et";
+        btnTestAi.UseVisualStyleBackColor = true;
+        btnTestAi.Click += btnTestAi_Click;
+        //
+        // lblAiResult
+        //
+        lblAiResult.Location = new Point(22, 458);
+        lblAiResult.Name = "lblAiResult";
+        lblAiResult.Size = new Size(440, 50);
+        lblAiResult.Text = "";
+        //
         // DatabaseCheckForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(484, 430);
+        ClientSize = new Size(484, 520);
         Controls.Add(lblTitle);
         Controls.Add(lblHouse);
         Controls.Add(lblResidents);
         Controls.Add(lstResidents);
         Controls.Add(lblTables);
         Controls.Add(lstTables);
+        Controls.Add(btnTestAi);
+        Controls.Add(lblAiResult);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         Name = "DatabaseCheckForm";
@@ -99,4 +120,6 @@ partial class DatabaseCheckForm
     private ListBox lstResidents;
     private Label lblTables;
     private ListBox lstTables;
+    private Button btnTestAi;
+    private Label lblAiResult;
 }

@@ -1,3 +1,5 @@
+using CoHome.AI.Clients;
+using CoHome.AI.Core;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoHome.WinUI;
@@ -49,4 +51,34 @@ public partial class DatabaseCheckForm : Form
     }
 
     private void AddCount(string table, int count) => lstTables.Items.Add($"{table}: {count} kayıt");
+
+    /// <summary>appsettings.Local.json'daki API anahtarıyla yapay zekaya kısa bir soru sorar.</summary>
+    private async void btnTestAi_Click(object sender, EventArgs e)
+    {
+        btnTestAi.Enabled = false;
+        lblAiResult.Text = "Yapay zekaya soruluyor...";
+
+        try
+        {
+            using var httpClient = new HttpClient();
+            var client = AiClientFactory.Create(AppConfig.Ai, httpClient);
+
+            var (result, response) = await client.SendForJsonAsync<Dictionary<string, string>>(new AiRequest
+            {
+                SystemPrompt = "Kısa ve Türkçe yanıt ver.",
+                UserPrompt = "Bir öğrenci evi için tek cümlelik bir selamlama yaz. {\"message\": \"...\"} biçiminde JSON döndür."
+            });
+
+            var mode = client is FakeAiClient ? " (demo modu: API anahtarı bulunamadı)" : string.Empty;
+            lblAiResult.Text = $"{response.Provider} / {response.Model}{mode}\n{result.GetValueOrDefault("message")}";
+        }
+        catch (AiServiceException ex)
+        {
+            lblAiResult.Text = "Hata: " + ex.Message;
+        }
+        finally
+        {
+            btnTestAi.Enabled = true;
+        }
+    }
 }
