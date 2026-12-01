@@ -1,6 +1,8 @@
+using CoHome.WinUI.Common;
+
 namespace CoHome.WinUI.Modules;
 
-/// <summary>Menüdeki bir modülün tanımı: anahtar, menü yazısı, simge ve modülü oluşturan fonksiyon.</summary>
+/// <summary>Menüdeki bir modülün tanımı: anahtar, menü yazısı, simge (<see cref="Icons"/>) ve modülü oluşturan fonksiyon.</summary>
 public record ModuleInfo(string Key, string MenuText, string Icon, Func<ModuleBase> Create, bool AdminOnly = false);
 
 /// <summary>
@@ -11,13 +13,13 @@ public static class ModuleCatalog
 {
     public static IReadOnlyList<ModuleInfo> All { get; } = new List<ModuleInfo>
     {
-        new(ModuleKeys.Dashboard, "Ana sayfa", "⌂", () => new DashboardModule()),
-        new(ModuleKeys.Expenses, "Giderler", "₺", () => new ExpensesModule()),
-        new(ModuleKeys.Balances, "Bakiyeler", "⇄", () => new BalancesModule()),
-        new(ModuleKeys.Tasks, "Görevler", "✓", () => new TasksModule()),
-        new(ModuleKeys.Inventory, "Stok ve alışveriş", "☰", () => new InventoryModule()),
-        new(ModuleKeys.Posts, "Duyurular", "✉", () => new PostsModule()),
-        new(ModuleKeys.Reports, "Rapor ve skor", "▤", () => new ReportsModule()),
-        new(ModuleKeys.House, "Ev ayarları", "⚙", () => new HouseModule())
+        new(ModuleKeys.Dashboard, "Ana sayfa", Icons.Home, () => new DashboardModule()),
+        new(ModuleKeys.Expenses, "Giderler", Icons.Card, () => new ExpensesModule()),
+        new(ModuleKeys.Balances, "Bakiyeler", Icons.Swap, () => new BalancesModule()),
+        new(ModuleKeys.Tasks, "Görevler", Icons.Tasks, () => new TasksModule()),
+        new(ModuleKeys.Inventory, "Stok ve alışveriş", Icons.Cart, () => new InventoryModule()),
+        new(ModuleKeys.Posts, "Duyurular", Icons.Message, () => new PostsModule()),
+        new(ModuleKeys.Reports, "Rapor ve skor", Icons.Chart, () => new ReportsModule()),
+        new(ModuleKeys.House, "Ev ayarları", Icons.Settings, () => new HouseModule())
     };
 }
