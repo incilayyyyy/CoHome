@@ -8,8 +8,19 @@ namespace CoHome.Tests.AI;
 
 public class AiClientTests
 {
-    private static AiOptions Options(string provider = "Gemini") =>
-        new() { Provider = provider, ApiKey = "test-anahtari", TimeoutSeconds = 5, MaxRetries = 2 };
+    private static AiOptions Options(string provider = "Gemini", string? model = "gemini-test-flash") =>
+        new() { Provider = provider, ApiKey = "test-anahtari", Model = model, TimeoutSeconds = 5, MaxRetries = 2 };
+
+    private const string ModelList = """
+        { "models": [
+          { "name": "models/gemini-2.0-flash", "supportedGenerationMethods": ["generateContent"] },
+          { "name": "models/gemini-3.8-flash", "supportedGenerationMethods": ["generateContent", "countTokens"] },
+          { "name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": ["generateContent"] },
+          { "name": "models/gemini-3.9-flash-lite-preview", "supportedGenerationMethods": ["generateContent"] },
+          { "name": "models/gemini-3.8-flash-tts", "supportedGenerationMethods": ["generateContent"] },
+          { "name": "models/text-embedding-004", "supportedGenerationMethods": ["embedContent"] }
+        ] }
+        """;
 
     private const string GeminiOk = """
         { "candidates": [ { "content": { "parts": [ { "text": "{\"ok\": true}" } ] } } ] }
@@ -31,7 +42,7 @@ public class AiClientTests
 
         Assert.Equal("{\"ok\": true}", response.Text);
         var request = handler.Requests.Single();
-        Assert.EndsWith("/models/gemini-2.5-flash:generateContent", request.RequestUri!.AbsolutePath);
+        Assert.EndsWith("/models/gemini-test-flash:generateContent", request.RequestUri!.AbsolutePath);
         Assert.DoesNotContain("test-anahtari", request.RequestUri.ToString());
         Assert.Equal("test-anahtari", request.Headers.GetValues("x-goog-api-key").Single());
 
@@ -83,6 +94,65 @@ public class AiClientTests
 
         Assert.Single(handler.Requests);
         Assert.Contains("API anahtarı", ex.Message);
+    }
+
+    [Fact]
+    public async Task ModelNotFound_ShowsModelNameAndGoogleDetail()
+    {
+        var handler = new FakeHttpHandler().Respond(HttpStatusCode.NotFound,
+            """{ "error": { "code": 404, "message": "models/eski-model is not found for API version v1beta.", "status": "NOT_FOUND" } }""");
+        var client = new GeminiClient(new HttpClient(handler), new AiOptions { ApiKey = "k", Model = "eski-model" });
+
+        var ex = await Assert.ThrowsAsync<AiServiceException>(() => client.SendAsync(new AiRequest { UserPrompt = "x" }));
+
+        // 1: istek (404), 2: model listesi (alınamadı) → başka model denenmez
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Contains("\"eski-model\" modelini bulamadı", ex.Message);
+        Assert.Contains("Ayrıntı: models/eski-model is not found", ex.Message);
+    }
+
+    [Fact]
+    public void ChooseModel_PrefersStableFlashLiteWithHighestVersion()
+    {
+        var names = new[] { "gemini-2.0-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.9-flash-lite-preview", "gemini-3.8-flash-tts", "gemini-3.8-pro" };
+
+        Assert.Equal("gemini-3.5-flash-lite", GeminiClient.ChooseModel(names));
+        Assert.Equal("gemini-3.8-flash", GeminiClient.ChooseModel(names.Where(n => !n.Contains("lite"))));
+        Assert.Null(GeminiClient.ChooseModel(["gemini-3.8-pro", "text-embedding-004"]));
+    }
+
+    [Fact]
+    public async Task NoModelConfigured_AutoSelectsFromAvailableModels()
+    {
+        GeminiClient.ResetModelCache();
+        var handler = new FakeHttpHandler()
+            .Respond(HttpStatusCode.OK, ModelList)
+            .Respond(HttpStatusCode.OK, GeminiOk);
+        var client = new GeminiClient(new HttpClient(handler), Options(model: null));
+
+        var response = await client.SendAsync(new AiRequest { UserPrompt = "x" });
+
+        Assert.Equal("gemini-3.5-flash-lite", response.Model);
+        Assert.Contains("/models?", handler.Requests[0].RequestUri!.ToString());
+        Assert.EndsWith("/models/gemini-3.5-flash-lite:generateContent", handler.Requests[1].RequestUri!.AbsolutePath);
+        GeminiClient.ResetModelCache();
+    }
+
+    [Fact]
+    public async Task ConfiguredModelRemoved_SwitchesToAvailableModelAndRetries()
+    {
+        GeminiClient.ResetModelCache();
+        var handler = new FakeHttpHandler()
+            .Respond(HttpStatusCode.NotFound, """{ "error": { "message": "model not found" } }""")
+            .Respond(HttpStatusCode.OK, ModelList)
+            .Respond(HttpStatusCode.OK, GeminiOk);
+        var client = new GeminiClient(new HttpClient(handler), Options(model: "gemini-2.5-flash"));
+
+        var response = await client.SendAsync(new AiRequest { UserPrompt = "x" });
+
+        Assert.Equal("gemini-3.5-flash-lite", response.Model);
+        Assert.Equal(3, handler.Requests.Count);
+        GeminiClient.ResetModelCache();
     }
 
     [Fact]
