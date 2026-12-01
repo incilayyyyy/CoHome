@@ -44,6 +44,15 @@ public class DashboardSummary
 
     /// <summary>Bana gelen ve onay bekleyen ödemeler.</summary>
     public int PaymentsAwaitingMyConfirmation { get; init; }
+
+    /// <summary>Son aylardaki ev harcaması, eskiden yeniye (grafik için; harcama olmayan aylar 0).</summary>
+    public List<MonthAmount> MonthlySpending { get; init; } = new();
+
+    /// <summary>Aynı dönemdeki harcamaların kategorilere dağılımı, büyükten küçüğe.</summary>
+    public List<CategoryAmount> CategorySpending { get; init; } = new();
+
+    /// <summary>Evde skoru hesaplanmış son ayın skorları, yüksekten düşüğe.</summary>
+    public List<ResidentScore> LatestHouseScores { get; init; } = new();
 }
 
 public record NamedTransfer(int FromUserId, string FromName, int ToUserId, string ToName, decimal Amount);
@@ -51,3 +60,9 @@ public record NamedTransfer(int FromUserId, string FromName, int ToUserId, strin
 public record UpcomingTask(int AssignmentId, string TaskName, DateTime DueDate, bool IsOverdue);
 
 public record RecentPost(int PostId, string Type, string Title, string AuthorName, DateTime CreatedAt, string Status);
+
+public record MonthAmount(int Year, int Month, string Label, decimal Amount);
+
+public record CategoryAmount(string Category, decimal Amount);
+
+public record ResidentScore(int UserId, string FullName, decimal Score);

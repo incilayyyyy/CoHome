@@ -52,6 +52,10 @@ public static class DisplayText
         "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
     };
 
+    /// <summary>Grafik etiketleri için kısa ay adı, örn. "Kas".</summary>
+    public static string ShortMonthName(int month) =>
+        month is >= 1 and <= 12 ? MonthNames[month - 1][..3] : month.ToString();
+
     /// <summary>Örn. "Kasım 2026".</summary>
     public static string MonthName(int year, int month) =>
         month is >= 1 and <= 12 ? $"{MonthNames[month - 1]} {year}" : $"{month}/{year}";

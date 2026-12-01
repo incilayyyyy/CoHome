@@ -80,5 +80,46 @@ public class DashboardServiceTests : IDisposable
         Assert.Equal("Kasım 2026", summary.LastScorePeriod);
     }
 
+    [Fact]
+    public async Task Charts_ShowLastSixMonthsAndCategories()
+    {
+        var summary = await SummaryFor(Can, new DateTime(2026, 12, 15));
+
+        Assert.Equal(DashboardService.ChartMonths, summary.MonthlySpending.Count);
+        Assert.Equal("Tem", summary.MonthlySpending[0].Label);    // Temmuz'dan Aralık'a
+        Assert.Equal("Ara", summary.MonthlySpending[^1].Label);
+        Assert.Equal(1940m, summary.MonthlySpending.Single(m => m.Month == 11).Amount);
+        Assert.Equal(0m, summary.MonthlySpending[^1].Amount);
+
+        Assert.Equal("Faturalar", summary.CategorySpending[0].Category);
+        Assert.Equal(1200m, summary.CategorySpending[0].Amount);
+        Assert.Equal(1940m, summary.CategorySpending.Sum(c => c.Amount));
+    }
+
+    [Fact]
+    public async Task Charts_OldExpensesFallOutOfWindow()
+    {
+        var summary = await SummaryFor(Can, new DateTime(2027, 6, 1));
+
+        Assert.All(summary.MonthlySpending, m => Assert.Equal(0m, m.Amount));
+        Assert.Empty(summary.CategorySpending);
+    }
+
+    [Fact]
+    public async Task HouseScores_ShowLatestMonthForEveryone()
+    {
+        var summary = await SummaryFor(Burak, new DateTime(2026, 12, 1));
+        Assert.Empty(summary.LatestHouseScores);
+
+        await new HarmonyScoreService(_db.CreateUnitOfWork(), new CoHome.Business.Scoring.HarmonyScoreCalculator())
+            .CalculateMonthAsync(Ayse, 2026, 11);
+        summary = await SummaryFor(Burak, new DateTime(2026, 12, 1));
+
+        Assert.Equal(4, summary.LatestHouseScores.Count);
+        Assert.Equal("Ayşe Yılmaz", summary.LatestHouseScores[0].FullName);
+        Assert.Equal(100m, summary.LatestHouseScores[0].Score);
+        Assert.True(summary.LatestHouseScores.Zip(summary.LatestHouseScores.Skip(1)).All(p => p.First.Score >= p.Second.Score));
+    }
+
     public void Dispose() => _db.Dispose();
 }
