@@ -12,13 +12,13 @@ Evdeki herkes kendi hesabıyla giriş yapar. İki rol vardır: **ev yöneticisi*
 | Ev, oda ve sakin yönetimi | Servis hazır |
 | Ortak giderler ve bölüştürme (eşit, yüzdelik, kalem bazlı) | Servis hazır |
 | Sakinler arası transfer ve onay | Servis hazır |
-| Görev çizelgesi, alışveriş listesi ve stok | Veritabanı hazır |
-| Duyuru, arıza ve şikayet | Veritabanı hazır |
-| Ev Uyum Skoru | Planlandı |
-| Borç sadeleştirme algoritması | Planlandı |
-| Fiş fotoğrafından gider oluşturma (yapay zeka) | Planlandı |
-| Yapay zeka arabulucu | Planlandı |
-| Akıllı görev dağıtımı (müsaitliğe göre) | Planlandı |
+| Görev çizelgesi, müsaitlik, alışveriş listesi ve stok | Servis hazır |
+| Duyuru, arıza ve şikayet | Servis hazır |
+| Ev Uyum Skoru | Servis hazır |
+| Borç sadeleştirme algoritması | Servis hazır |
+| Fiş fotoğrafından gider oluşturma (yapay zeka) | Servis hazır |
+| Yapay zeka arabulucu | Servis hazır |
+| Akıllı görev dağıtımı (müsaitliğe göre) | Servis hazır |
 | Aylık PDF ev raporu | Planlandı |
 
 ## Kullanılan teknolojiler
@@ -66,6 +66,13 @@ Arayüz veritabanına doğrudan erişmez; her işlem bir servis üzerinden yapı
 | `HouseService` | Ev bilgileri, davet kodu yenileme, oda ekleme/silme, sakini odaya yerleştirme, rol değiştirme, pasife alma |
 | `ExpenseService` | Gider ekleme, listeleme, silme ve gider kategorileri |
 | `PaymentService` | Transfer kaydı, alıcının onayı, onaylanmamış transferi iptal |
+| `BalanceService` | Net bakiyeler ve borç sadeleştirme önerisi |
+| `HarmonyScoreService` | Aylık Ev Uyum Skorunu hesaplayıp kaydetme |
+| `TaskService` | Görev tanımları, atamalar, tamamlama, müsaitlik, haftalık akıllı dağıtım |
+| `InventoryService` | Stok, azalan ürünler, alışveriş listesi |
+| `PostService` | Duyuru, arıza ve şikayet; durum takibi |
+| `ReceiptService` | Fiş fotoğrafını okutma, onaylayınca kalem bazlı gider ve stok güncelleme |
+| `MediationService` | Şikayet için arabulucuya sorma ve öneriyi tek tıkla uygulama |
 
 Kullanılan yapılar:
 
@@ -73,6 +80,35 @@ Kullanılan yapılar:
 - **Strategy deseni:** `ISplitStrategy` arayüzünü uygulayan `EqualSplit`, `PercentageSplit` ve `ItemizedSplit` sınıfları. Gider servisi hangi yöntem seçilirse seçilsin aynı `Calculate()` metodunu çağırır. Kuruş yuvarlaması, payların toplamı her zaman gider tutarına eşit olacak şekilde yapılır.
 - **Özel hata sınıfları:** `CoHomeException` tabanından türeyen `ValidationException`, `AuthorizationException` ve `NotFoundException`.
 - **Yetki kuralları:** Oda ve sakin işlemlerini yalnızca ev yöneticisi yapar. Sakin yalnızca kendi ödediği gideri girip silebilir. Evde her zaman en az bir yönetici kalır. Hiçbir kullanıcı başka evin verisine erişemez.
+
+## Algoritmalar
+
+**Borç sadeleştirme (`DebtSimplifier`).** Her sakinin net bakiyesi hesaplanır: ödediği giderler − kendi payları + gönderdiği transferler − aldığı transferler. Alacaklılar ve borçlular iki öncelik kuyruğuna (`PriorityQueue`) konur. En büyük borçlu en büyük alacaklıya ikisinin küçüğü kadar öder, sıfırlanan taraf çıkar, diğeri kalan tutarla geri girer. Sonuç en fazla n − 1 transferdir. Kesin en az transfer sayısını bulmak genel durumda NP-zor olduğu için bu açgözlü yöntem seçilmiştir.
+
+**Ev Uyum Skoru (`HarmonyScoreCalculator`).** Her sakin için aylık 100 üzerinden hesaplanır: `100 × (0,4 × Ödeme + 0,4 × Görev + 0,2 × Stok)`. Bileşenler `IScoreComponent` arayüzünü uygulayan ayrı sınıflardır:
+
+- Ödeme: 7 günden eski borcu yoksa 1, varsa `1 − eski borç / aylık pay` (en az 0).
+- Görev: `(zamanında tamamlanan puan + 0,5 × geç tamamlanan puan) / atanan puan`. Görev puanı `zorluk × süre / 15 dk`.
+- Stok: alışveriş listesinden satın aldığı ürün sayısı / kişi başı adil pay (en fazla 1).
+
+**Adil görev dağıtımı (`LoadBalancedDistribution`).** Haftanın görevleri puanı büyükten küçüğe sıralanır. Her görev, o gün müsait olan (sınav haftası ya da seyahatte olmayan) en düşük yüklü sakine verilir. Yük, son 4 haftada tamamlanan puanların ağırlıklı toplamıdır (1 / 0,75 / 0,5 / 0,25). Aynı görev aynı kişiye üç hafta üst üste verilmez. Karşılaştırma için `RoundRobinDistribution` (sırayla dağıtım) da vardır; ikisi de `ITaskDistributionStrategy` arayüzünü uygular.
+
+## Yapay zeka (CoHome.AI)
+
+Yapay zeka üç yerde kullanılır ve her birinde son kararı kullanıcı verir. Para ve adalet gerektiren hesaplar yukarıdaki klasik algoritmalarla yapılır.
+
+- **Fiş okuma:** Fiş fotoğrafı görsel okuyabilen modele gönderilir. Model mağaza, tarih, toplam ve kalemleri (ortak mı kişisel mi önerisiyle) JSON olarak döndürür. Kalemler toplamı fiş toplamından 1 TL'den fazla saparsa uyarı verilir.
+- **Arabulucu:** Şikayet metni ve son 30 günün görev sayıları modele verilir. İsimler modele "Sakin A, Sakin B" diye anonim gider, yanıt gelince gerçek isimlere geri çevrilir. Model tarafsız bir özet ve uygulanabilir öneriler döndürür.
+- **Sağlayıcılar:** `IAiClient` arayüzü, ortak kodu (zaman aşımı, 2 kez tekrar deneme, hata mesajları) içeren soyut `AiClientBase` sınıfı ve ondan türeyen `GeminiClient` ile `OpenAiClient`. `FakeAiClient` internete çıkmadan hazır yanıtlar döner (demo modu ve testler için).
+- **Hata yönetimi:** Model geçerli JSON döndürmezse bir kez daha sorulur. Yine olmazsa ya da servise ulaşılamazsa `AiServiceException` fırlatılır ve kullanıcı elle girişe yönlendirilir. Uygulama yapay zeka olmadan da çalışır.
+
+### API anahtarını ayarlamak
+
+1. `src/CoHome.WinUI` klasöründeki `appsettings.example.json` dosyasını aynı klasörde `appsettings.Local.json` adıyla kopyalayın.
+2. `ApiKey` alanına Gemini API anahtarınızı yazın. OpenAI kullanmak için `Provider` alanını `OpenAI` yapın.
+3. Uygulamayı çalıştırıp **Yapay zeka bağlantısını test et** düğmesine basın.
+
+`appsettings.Local.json` `.gitignore` içindedir, repoya eklenmez. Anahtar girilmezse uygulama demo modunda çalışır. Anahtar `COHOME_AI_KEY` ortam değişkeniyle de verilebilir.
 
 ## Kurulum ve çalıştırma
 
@@ -118,11 +154,11 @@ Update-Database
 
 ## Gizli bilgiler
 
-API anahtarları ve kişisel ayarlar repoya **eklenmez**. `CoHome.WinUI` klasöründe `appsettings.Local.json` adında bir dosya oluşturup `appsettings.json` içindeki değerleri orada ezebilirsiniz. Bu dosya `.gitignore` içindedir.
+API anahtarları ve kişisel ayarlar repoya **eklenmez**. Bunlar `CoHome.WinUI` klasöründeki `appsettings.Local.json` dosyasında tutulur (bkz. API anahtarını ayarlamak). Bu dosya `.gitignore` içindedir. Fiş görselleri de repo dışında, `%LocalAppData%\CoHome\receipts` klasörüne kaydedilir.
 
 ## Testler
 
-Bölüştürme stratejileri, şifre özeti ve tüm servisler xUnit ile test edilir. Servis testleri her test için bellekte çalışan ayrı bir SQLite veritabanı kurar ve demo evin verisiyle çalışır. Bu yüzden LocalDB gerekmez.
+Algoritmalar (bölüştürme, borç sadeleştirme, uyum skoru, görev dağıtımı), yapay zeka istemcileri ve tüm servisler xUnit ile test edilir. Yapay zeka testleri gerçek API'ye bağlanmaz; sahte HTTP yanıtları ve demo modu kullanılır. Servis testleri her test için bellekte çalışan ayrı bir SQLite veritabanı kurar ve demo evin verisiyle çalışır. Bu yüzden LocalDB gerekmez.
 
 Visual Studio'da **Test > Test Explorer** üzerinden ya da komut satırından:
 
