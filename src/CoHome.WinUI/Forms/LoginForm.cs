@@ -1,5 +1,6 @@
 using CoHome.Business.Models;
 using CoHome.WinUI.Common;
+using CoHome.WinUI.Controls;
 
 namespace CoHome.WinUI.Forms;
 
@@ -34,29 +35,38 @@ public class LoginForm : Form
         ClientSize = new Size(760, 520);
         BackColor = Color.White;
 
-        // Sol: uygulamanın tanıtımı
-        var brand = new Panel { Dock = DockStyle.Left, Width = 300, BackColor = Theme.Sidebar, Padding = new Padding(28, 40, 24, 24) };
+        // Sol: uygulamanın tanıtımı (renk geçişli zemin)
+        var brand = new GradientPanel { Dock = DockStyle.Left, Width = 300, Padding = new Padding(30, 36, 24, 24) };
         brand.Controls.Add(new Label
         {
-            Dock = DockStyle.Top, Height = 160, ForeColor = Color.FromArgb(203, 213, 225), Font = Theme.Base,
-            Text = "Öğrenci evleri için ortak yaşam asistanı.\n\n• Giderleri adil bölüşün\n• Ev işlerini sırayla ve adilce dağıtın\n• Fiş fotoğrafından gider oluşturun\n• Borçları en az ödemeyle kapatın"
+            Dock = DockStyle.Top, Height = 190, ForeColor = Color.FromArgb(224, 231, 255), Font = Theme.Base, BackColor = Color.Transparent,
+            Text = "Öğrenci evleri için ortak yaşam asistanı.\n\n✓  Giderleri adil bölüşün\n✓  Ev işlerini adilce dağıtın\n✓  Fiş fotoğrafından gider oluşturun\n✓  Borçları en az ödemeyle kapatın\n✓  Aylık raporu PDF alın"
         });
-        brand.Controls.Add(new Label { Dock = DockStyle.Top, Height = 56, Text = "CoHome", ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 26F) });
         brand.Controls.Add(new Label
         {
-            Dock = DockStyle.Bottom, Height = 60, ForeColor = Color.FromArgb(148, 163, 184), Font = Theme.Small,
+            Dock = DockStyle.Top, Height = 64, Text = "CoHome", ForeColor = Color.White, BackColor = Color.Transparent,
+            Font = new Font("Segoe UI Semibold", 28F)
+        });
+        brand.Controls.Add(new Label
+        {
+            Dock = DockStyle.Top, Height = 40, Text = Icons.Home, ForeColor = Color.White, BackColor = Color.Transparent,
+            Font = Theme.IconFont(22F)
+        });
+        brand.Controls.Add(new Label
+        {
+            Dock = DockStyle.Bottom, Height = 60, ForeColor = Color.FromArgb(199, 210, 254), Font = Theme.Small, BackColor = Color.Transparent,
             Text = "Demo hesapları: ayse@cohome.demo (yönetici), burak@, can@, deniz@cohome.demo\nŞifre: Demo123!"
         });
 
         // Sağ: giriş ve kayıt sekmeleri
-        var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(16, 6) };
+        var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(18, 8) };
         _loginButton = Ui.Button("Giriş yap", async (_, _) => await LoginAsync(), primary: true);
         _registerButton = Ui.Button("Kayıt ol", async (_, _) => await RegisterAsync(), primary: true);
         tabs.TabPages.Add(BuildLoginPage());
         tabs.TabPages.Add(BuildRegisterPage());
         tabs.SelectedIndexChanged += (_, _) => AcceptButton = tabs.SelectedIndex == 0 ? _loginButton : _registerButton;
 
-        var right = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24) };
+        var right = new Panel { Dock = DockStyle.Fill, Padding = new Padding(28, 28, 28, 20), BackColor = Color.White };
         right.Controls.Add(tabs);
         Controls.Add(right);
         Controls.Add(brand);
