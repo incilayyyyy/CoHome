@@ -2,6 +2,7 @@ using System.Text;
 using CoHome.Business.Models;
 using CoHome.Business.Reports;
 using CoHome.WinUI.Common;
+using CoHome.WinUI.Controls;
 
 namespace CoHome.WinUI.Modules;
 
@@ -11,7 +12,8 @@ public class ReportsModule : ModuleBase
     private readonly DateTimePicker _month = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "MMMM yyyy", ShowUpDown = true, Width = 150 };
     private readonly CheckBox _withAi = new() { Text = "Yapay zeka yorumu ekle", AutoSize = true, Checked = true, Margin = new Padding(8, 7, 3, 3) };
     private readonly TextBox _preview = new() { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, BackColor = Color.White, Font = new Font("Consolas", 10F), BorderStyle = BorderStyle.None };
-    private readonly DataGridView _scores = Ui.Grid();
+    private readonly ScoreBarChart _scores = new() { EmptyText = "Rapor oluşturulunca o ayın skorları burada görünür." };
+    private readonly DonutChart _categories = new() { EmptyText = "Rapor oluşturulunca kategoriler burada görünür.", CenterCaption = "bu ay" };
     private readonly DataGridView _history = Ui.Grid();
     private readonly Button _pdfButton;
     private readonly IReportExporter _exporter = new PdfReportExporter();
@@ -21,10 +23,6 @@ public class ReportsModule : ModuleBase
 
     public ReportsModule()
     {
-        Ui.AddColumn(_scores, "Sakin", nameof(ScoreRow.Name), 120);
-        Ui.AddColumn(_scores, "Skor", nameof(ScoreRow.Score), 50, DataGridViewContentAlignment.MiddleRight);
-        Ui.AddColumn(_scores, "Görev", nameof(ScoreRow.Tasks), 70);
-
         Ui.AddColumn(_history, "Ay", nameof(HistoryRow.Period), 70);
         Ui.AddColumn(_history, "Sakin", nameof(HistoryRow.Name), 100);
         Ui.AddColumn(_history, "Ödeme", nameof(HistoryRow.Payment), 45, DataGridViewContentAlignment.MiddleRight);
@@ -35,18 +33,27 @@ public class ReportsModule : ModuleBase
         _pdfButton = Ui.Button("PDF olarak kaydet", async (_, _) => await SavePdfAsync(), primary: true);
         _pdfButton.Enabled = false;
 
-        var right = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2 };
-        right.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
-        right.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
-        right.Controls.Add(Ui.Card("Bu ayın skorları", _scores), 0, 0);
-        right.Controls.Add(Ui.Card("Skor geçmişi (ödeme 40, görev 40, stok 20 puan)", _history), 0, 1);
+        var charts = new TableLayoutPanel { Dock = DockStyle.Top, Height = 270, ColumnCount = 2, RowCount = 1 };
+        charts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        charts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        charts.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        charts.Controls.Add(Ui.Card("Kategorilere göre harcama", _categories), 0, 0);
+        charts.Controls.Add(Ui.Card("Bu ayın uyum skorları", _scores, "Ödeme 40 + görev 40 + stok 20 puan"), 1, 0);
+
+        var left = new Panel();
+        left.Controls.Add(Ui.Card("Rapor önizleme", _preview));
+        left.Controls.Add(charts);
 
         var layout = new TableLayoutPanel { ColumnCount = 2 };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.Controls.Add(Ui.Card("Rapor önizleme", _preview), 0, 0);
-        layout.Controls.Add(right, 1, 0);
+        left.Dock = DockStyle.Fill;
+        left.Margin = new Padding(0);
+        layout.Controls.Add(left, 0, 0);
+        var history = Ui.Card("Skor geçmişi", _history, "Ödeme 40, görev 40, stok 20 puan");
+        history.Margin = new Padding(0, 0, 0, 14);
+        layout.Controls.Add(history, 1, 0);
 
         var toolbar = BuildLayout(layout);
         toolbar.Controls.Add(Ui.Text("Ay:"));
@@ -89,8 +96,9 @@ public class ReportsModule : ModuleBase
 
         _report = report;
         _preview.Text = Describe(report);
-        Ui.Bind(_scores, report.Residents.OrderByDescending(r => r.HarmonyScore).Select(r => new ScoreRow(r.FullName,
-            r.HarmonyScore is decimal sc ? Format.Number(sc) : "-", $"{r.TasksOnTime}/{r.TasksAssigned} zamanında")));
+        _scores.SetItems(report.Residents.Where(r => r.HarmonyScore is not null).OrderByDescending(r => r.HarmonyScore)
+            .Select(r => new ChartItem(r.FullName, r.HarmonyScore!.Value)));
+        _categories.SetItems(report.Categories.Select(c => new ChartItem(c.Category, c.Amount)));
         _pdfButton.Enabled = true;
         await ReloadAsync();
 
@@ -166,6 +174,5 @@ public class ReportsModule : ModuleBase
         }
     }
 
-    private record ScoreRow(string Name, string Score, string Tasks);
     private record HistoryRow(string Period, string Name, string Payment, string Task, string Stock, string Total);
 }
