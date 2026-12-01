@@ -25,6 +25,7 @@ partial class DatabaseCheckForm
         lstTables = new ListBox();
         btnTestAi = new Button();
         lblAiResult = new Label();
+        btnPdfReport = new Button();
         SuspendLayout();
         //
         // lblTitle
@@ -89,6 +90,16 @@ partial class DatabaseCheckForm
         lblAiResult.Size = new Size(440, 50);
         lblAiResult.Text = "";
         //
+        // btnPdfReport
+        //
+        btnPdfReport.Location = new Point(232, 420);
+        btnPdfReport.Name = "btnPdfReport";
+        btnPdfReport.Size = new Size(230, 30);
+        btnPdfReport.TabIndex = 3;
+        btnPdfReport.Text = "Kasım raporunu PDF olarak kaydet";
+        btnPdfReport.UseVisualStyleBackColor = true;
+        btnPdfReport.Click += btnPdfReport_Click;
+        //
         // DatabaseCheckForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -102,6 +113,7 @@ partial class DatabaseCheckForm
         Controls.Add(lstTables);
         Controls.Add(btnTestAi);
         Controls.Add(lblAiResult);
+        Controls.Add(btnPdfReport);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         Name = "DatabaseCheckForm";
@@ -122,4 +134,5 @@ partial class DatabaseCheckForm
     private ListBox lstTables;
     private Button btnTestAi;
     private Label lblAiResult;
+    private Button btnPdfReport;
 }

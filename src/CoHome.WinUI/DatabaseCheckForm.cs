@@ -1,5 +1,7 @@
 using CoHome.AI.Clients;
 using CoHome.AI.Core;
+using CoHome.Business.Reports;
+using CoHome.Entities.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoHome.WinUI;
@@ -79,6 +81,56 @@ public partial class DatabaseCheckForm : Form
         finally
         {
             btnTestAi.Enabled = true;
+        }
+    }
+
+    /// <summary>
+    /// Aylık rapor denemesi: Ayşe (demo ev yöneticisi) adına Kasım 2026 raporunu oluşturur ve PDF kaydeder.
+    /// Giriş ekranı gelince rapor, oturumdaki kullanıcı adına oluşturulacak.
+    /// </summary>
+    private async void btnPdfReport_Click(object sender, EventArgs e)
+    {
+        const int demoAdminUserId = 1;
+        var exporter = new PdfReportExporter();
+
+        btnPdfReport.Enabled = false;
+        lblAiResult.Text = "Rapor hazırlanıyor (yapay zeka yorumu ekleniyor)...";
+
+        try
+        {
+            await using var scope = AppHost.Services.CreateScope();
+            var report = await scope.Reports.BuildMonthlyReportAsync(demoAdminUserId, 2026, 11);
+
+            using var dialog = new SaveFileDialog
+            {
+                Filter = exporter.FileFilter,
+                FileName = ((IReportExporter)exporter).SuggestFileName(report)
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                lblAiResult.Text = "Rapor kaydedilmedi.";
+                return;
+            }
+
+            await File.WriteAllBytesAsync(dialog.FileName, exporter.Export(report));
+            lblAiResult.Text = report.AiError is null
+                ? $"Rapor kaydedildi. Yorum: {report.AiModelName}"
+                : $"Rapor yorumsuz kaydedildi: {report.AiError}";
+
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dialog.FileName) { UseShellExecute = true });
+        }
+        catch (CoHomeException ex)
+        {
+            lblAiResult.Text = "Hata: " + ex.Message;
+        }
+        catch (IOException ex)
+        {
+            lblAiResult.Text = "Dosya kaydedilemedi: " + ex.Message;
+        }
+        finally
+        {
+            btnPdfReport.Enabled = true;
         }
     }
 }

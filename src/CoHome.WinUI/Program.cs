@@ -27,6 +27,7 @@ static class Program
             return;
         }
 
+        AppHost.Initialize();
         Application.Run(new DatabaseCheckForm());
     }
 
