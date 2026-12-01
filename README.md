@@ -99,13 +99,13 @@ Yapay zeka üç yerde kullanılır ve her birinde son kararı kullanıcı verir.
 
 - **Fiş okuma:** Fiş fotoğrafı görsel okuyabilen modele gönderilir. Model mağaza, tarih, toplam ve kalemleri (ortak mı kişisel mi önerisiyle) JSON olarak döndürür. Kalemler toplamı fiş toplamından 1 TL'den fazla saparsa uyarı verilir.
 - **Arabulucu:** Şikayet metni ve son 30 günün görev sayıları modele verilir. İsimler modele "Sakin A, Sakin B" diye anonim gider, yanıt gelince gerçek isimlere geri çevrilir. Model tarafsız bir özet ve uygulanabilir öneriler döndürür.
-- **Sağlayıcılar:** `IAiClient` arayüzü, ortak kodu (zaman aşımı, 2 kez tekrar deneme, hata mesajları) içeren soyut `AiClientBase` sınıfı ve ondan türeyen `GeminiClient` ile `OpenAiClient`. `FakeAiClient` internete çıkmadan hazır yanıtlar döner (demo modu ve testler için).
+- **Sağlayıcılar:** `IAiClient` arayüzü, ortak kodu (zaman aşımı, geçici hatalarda 2 kez tekrar deneme, model bulunamazsa başka modele geçme, hata mesajları) içeren soyut `AiClientBase` sınıfı ve ondan türeyen `GeminiClient` ile `OpenAiClient`. `FakeAiClient` internete çıkmadan hazır yanıtlar döner (demo modu ve testler için).
 - **Hata yönetimi:** Model geçerli JSON döndürmezse bir kez daha sorulur. Yine olmazsa ya da servise ulaşılamazsa `AiServiceException` fırlatılır ve kullanıcı elle girişe yönlendirilir. Uygulama yapay zeka olmadan da çalışır.
 
 ### API anahtarını ayarlamak
 
 1. `src/CoHome.WinUI` klasöründeki `appsettings.example.json` dosyasını aynı klasörde `appsettings.Local.json` adıyla kopyalayın.
-2. `ApiKey` alanına Gemini API anahtarınızı yazın. OpenAI kullanmak için `Provider` alanını `OpenAI` yapın.
+2. `ApiKey` alanına Gemini API anahtarınızı yazın. `Model` alanını boş bırakın: uygulama, anahtarınızın erişebildiği modelleri Google'dan sorup uygun bir "flash" modelini kendisi seçer. Google eski bir modeli kaldırırsa da otomatik olarak başka bir modele geçer. OpenAI kullanmak için `Provider` alanını `OpenAI` yapın.
 3. Uygulamayı çalıştırıp **Yapay zeka bağlantısını test et** düğmesine basın.
 
 `appsettings.Local.json` `.gitignore` içindedir, repoya eklenmez. Anahtar girilmezse uygulama demo modunda çalışır. Anahtar `COHOME_AI_KEY` ortam değişkeniyle de verilebilir.
