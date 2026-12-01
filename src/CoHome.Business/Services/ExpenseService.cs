@@ -52,6 +52,15 @@ public class ExpenseService : ServiceBase
             .ToList();
         await EnsureActiveResidentsAsync(actor.HouseId, involvedUserIds);
 
+        if (request.ReceiptId is int receiptId)
+        {
+            var receipt = await UnitOfWork.Repository<Receipt>().GetByIdAsync(receiptId)
+                          ?? throw new NotFoundException("Fiş", receiptId);
+            EnsureSameHouse(actor, receipt.HouseId);
+            if (await UnitOfWork.Repository<Expense>().AnyAsync(e => e.ReceiptId == receiptId))
+                throw new ValidationException("Bu fişten zaten bir gider oluşturulmuş.");
+        }
+
         // 2) Gideri oluştur
         var expense = new Expense
         {
@@ -60,7 +69,8 @@ public class ExpenseService : ServiceBase
             CategoryId = category.Id,
             Title = title,
             Date = request.Date.Date,
-            SplitMethod = request.SplitMethod
+            SplitMethod = request.SplitMethod,
+            ReceiptId = request.ReceiptId
         };
 
         if (request.SplitMethod == SplitMethod.Itemized)

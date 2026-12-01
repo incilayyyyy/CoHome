@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CoHome.Entities\CoHome.Entities.csproj" />
     <ProjectReference Include="..\CoHome.DataAccess\CoHome.DataAccess.csproj" />
+    <ProjectReference Include="..\CoHome.AI\CoHome.AI.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -14,5 +15,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Test projesi internal yardımcı metotları da test edebilsin -->
+    <InternalsVisibleTo Include="CoHome.Tests" />
+  </ItemGroup>
 
 </Project>

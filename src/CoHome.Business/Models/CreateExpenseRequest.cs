@@ -27,6 +27,9 @@ public class CreateExpenseRequest
     public Dictionary<int, decimal> Percentages { get; set; } = new();
 
     public List<ExpenseItemInput> Items { get; set; } = new();
+
+    /// <summary>Gider bir fişten oluşturuluyorsa o fişin Id'si.</summary>
+    public int? ReceiptId { get; set; }
 }
 
 public class ExpenseItemInput
