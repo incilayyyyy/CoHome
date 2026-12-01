@@ -11,10 +11,12 @@ public class AiOptions
 
     public string? ApiKey { get; set; }
 
-    /// <summary>Boş bırakılırsa sağlayıcının varsayılan modeli kullanılır.</summary>
+    /// <summary>
+    /// Boş bırakılması önerilir: Gemini'de anahtarın erişebildiği uygun model otomatik seçilir.
+    /// </summary>
     public string? Model { get; set; }
 
-    public int TimeoutSeconds { get; set; } = 30;
+    public int TimeoutSeconds { get; set; } = 60;
 
     /// <summary>Geçici hatalarda (ağ, 429, 5xx) kaç kez tekrar denenecek.</summary>
     public int MaxRetries { get; set; } = 2;

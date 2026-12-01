@@ -27,6 +27,6 @@ public static class AppConfig
         Provider = Configuration["Ai:Provider"] ?? "Gemini",
         ApiKey = Configuration["Ai:ApiKey"],
         Model = Configuration["Ai:Model"],
-        TimeoutSeconds = int.TryParse(Configuration["Ai:TimeoutSeconds"], out var timeout) ? timeout : 30
+        TimeoutSeconds = int.TryParse(Configuration["Ai:TimeoutSeconds"], out var timeout) ? timeout : 60
     };
 }
