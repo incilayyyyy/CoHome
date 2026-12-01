@@ -10,4 +10,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Test projesi internal yardımcı metotları da test edebilsin -->
+    <InternalsVisibleTo Include="CoHome.Tests" />
+  </ItemGroup>
+
 </Project>
