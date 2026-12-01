@@ -25,6 +25,7 @@ public class ReceiptForm : Form
 
     private List<User> _residents = new();
     private List<ExpenseCategory> _categories = new();
+    private List<InventoryItem> _inventory = new();
     private byte[]? _image;
     private string _mimeType = "image/jpeg";
     private int? _receiptId;
@@ -89,6 +90,7 @@ public class ReceiptForm : Form
             await using var scope = AppHost.Services.CreateScope();
             _categories = await scope.Expenses.GetCategoriesAsync(Me);
             _residents = await scope.House.GetResidentsAsync(Me);
+            _inventory = await scope.Inventory.GetInventoryAsync(Me);
         }
         catch (Exception ex)
         {
@@ -108,7 +110,13 @@ public class ReceiptForm : Form
         owner.DataSource = _residents.Select(r => new ComboItem(r.FullName, r.Id)).ToList();
         _items.Columns.Add(owner);
         _items.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Yapay zekanın gerekçesi", ReadOnly = true, FillWeight = 140 });
-        _items.DefaultValuesNeeded += (_, e) => { e.Row.Cells[1].Value = "1"; e.Row.Cells[3].Value = true; };
+        // Kalem evdeki bir stok ürünüyse seçilir; onaylanınca stok artar ve listede bekleyen karşılığı "alındı" olur.
+        var stock = new DataGridViewComboBoxColumn { HeaderText = "Stoğa ekle", FillWeight = 90, DisplayMember = nameof(ComboItem.Text), ValueMember = nameof(ComboItem.Value) };
+        var stockOptions = new List<ComboItem> { new("-", 0) };
+        stockOptions.AddRange(_inventory.Select(i => new ComboItem(i.Name, i.Id)));
+        stock.DataSource = stockOptions;
+        _items.Columns.Add(stock);
+        _items.DefaultValuesNeeded += (_, e) => { e.Row.Cells[1].Value = "1"; e.Row.Cells[3].Value = true; e.Row.Cells[6].Value = 0; };
         return true;
     }
 
@@ -195,6 +203,8 @@ public class ReceiptForm : Form
                 line.IsShared, null!, line.Reason ?? string.Empty);
             if (!line.IsShared)
                 _items.Rows[index].Cells[4].Value = AppHost.Session.UserId;
+            var stockMatch = _inventory.FirstOrDefault(i => string.Equals(i.Name, line.MatchedInventoryName, StringComparison.CurrentCultureIgnoreCase));
+            _items.Rows[index].Cells[6].Value = stockMatch?.Id ?? 0;
         }
 
         var lines = new List<string>
@@ -224,7 +234,8 @@ public class ReceiptForm : Form
                     CategoryId = categoryId,
                     Date = _date.Value.Date,
                     ParticipantIds = _residents.Select(r => r.Id).ToList(),
-                    Items = items
+                    Items = items,
+                    InventoryIncrements = ReadInventoryIncrements()
                 });
             }
             else
@@ -255,6 +266,20 @@ public class ReceiptForm : Form
             UseWaitCursor = false;
             _confirmButton.Enabled = true;
         }
+    }
+
+    /// <summary>"Stoğa ekle" sütununda ürün seçilen kalemlerin adetleri (stok ürünü → artış).</summary>
+    private Dictionary<int, decimal> ReadInventoryIncrements()
+    {
+        var increments = new Dictionary<int, decimal>();
+        foreach (DataGridViewRow row in _items.Rows)
+        {
+            if (row.IsNewRow || row.Cells[6].Value is not int inventoryId || inventoryId == 0)
+                continue;
+            var quantity = ExpenseEditForm.ParseDecimal(row.Cells[1].Value, "Adet");
+            increments[inventoryId] = increments.GetValueOrDefault(inventoryId) + quantity;
+        }
+        return increments;
     }
 
     private async Task RejectAsync()
