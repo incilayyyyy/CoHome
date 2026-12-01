@@ -1,4 +1,5 @@
 using CoHome.DataAccess;
+using CoHome.WinUI.Forms;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoHome.WinUI;
@@ -6,12 +7,17 @@ namespace CoHome.WinUI;
 static class Program
 {
     /// <summary>
-    /// Uygulamanın giriş noktası.
+    /// Uygulamanın giriş noktası: veritabanını hazırlar, sonra giriş ekranı ve ana pencere döngüsü.
+    /// "Çıkış yap" denince giriş ekranına dönülür; pencere kapatılınca uygulama biter.
     /// </summary>
     [STAThread]
     static void Main()
     {
         ApplicationConfiguration.Initialize();
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) =>
+            MessageBox.Show("Beklenmeyen bir hata oluştu:\n\n" + e.Exception.Message, "CoHome",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
 
         try
         {
@@ -28,7 +34,26 @@ static class Program
         }
 
         AppHost.Initialize();
-        Application.Run(new DatabaseCheckForm());
+
+        while (true)
+        {
+            using (var login = new LoginForm())
+            {
+                if (login.ShowDialog() != DialogResult.OK)
+                    return;
+            }
+
+            bool logout;
+            using (var main = new MainForm())
+            {
+                main.ShowDialog();
+                logout = main.LogoutRequested;
+            }
+
+            AppHost.Session.SignOut();
+            if (!logout)
+                return;
+        }
     }
 
     public static AppDbContext CreateDbContext()
